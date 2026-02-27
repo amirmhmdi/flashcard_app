@@ -10,7 +10,7 @@ import 'package:flashcard_app/presentation/screens/add_card_screen.dart';
 import 'package:flashcard_app/presentation/screens/review_screen.dart';
 
 class FakeFlashcardRepository implements FlashcardRepository {
-  List<Flashcard> _cards;
+  final List<Flashcard> _cards;
   
   FakeFlashcardRepository(List<Flashcard> cards) : _cards = List.from(cards);
   

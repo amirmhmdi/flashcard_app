@@ -116,7 +116,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                   FloatingActionButton.extended(
                     heroTag: 'wrong',
                     backgroundColor: Theme.of(context).brightness == Brightness.dark 
-                        ? Colors.red.withOpacity(0.2) 
+                        ? Colors.red.withValues(alpha: 0.2) 
                         : Colors.red.shade100,
                     foregroundColor: Colors.red,
                     elevation: 0,
@@ -127,7 +127,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                   FloatingActionButton.extended(
                     heroTag: 'correct',
                     backgroundColor: Theme.of(context).brightness == Brightness.dark 
-                        ? Colors.green.withOpacity(0.2) 
+                        ? Colors.green.withValues(alpha: 0.2) 
                         : Colors.green.shade100,
                     foregroundColor: Colors.green,
                     elevation: 0,
@@ -186,7 +186,7 @@ class _FlipCardState extends State<_FlipCard> {
         child: Card(
           key: ValueKey(_showMeaning),
           color: _showMeaning 
-            ? (Theme.of(context).brightness == Brightness.dark ? Colors.indigo.shade900.withOpacity(0.5) : Colors.indigo.shade50) 
+            ? (Theme.of(context).brightness == Brightness.dark ? Colors.indigo.shade900.withValues(alpha: 0.5) : Colors.indigo.shade50) 
             : Theme.of(context).cardTheme.color,
           child: Center(
             child: Padding(
@@ -197,7 +197,7 @@ class _FlipCardState extends State<_FlipCard> {
                   Text(
                     _showMeaning ? 'Meaning' : 'Word',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary.withOpacity(0.6),
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
                       fontWeight: FontWeight.bold,
                       letterSpacing: 2,
                     ),
@@ -214,14 +214,14 @@ class _FlipCardState extends State<_FlipCard> {
                   const Spacer(),
                   Icon(
                     Icons.touch_app, 
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2),
                     size: 32,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Tap to flip',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
                       fontSize: 14,
                     ),
                   ),

@@ -88,8 +88,8 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       color: Theme.of(context).brightness == Brightness.dark 
-          ? color.withOpacity(0.2) 
-          : color.withOpacity(0.1),
+          ? color.withValues(alpha: 0.2) 
+          : color.withValues(alpha: 0.1),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 16.0),
         child: Column(
