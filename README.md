@@ -16,7 +16,7 @@ A comprehensive and polished Flashcard application built using Flutter. This app
 This application heavily utilizes modern Flutter paradigms and promotes a clean structure:
 
 - **Clean Architecture Pattern**: Divided cleanly into `Domain`, `Data`, and `Presentation` layers.
-- **State Management**: Reactive and predictable state management using `flutter_riverpod` (specifically the new `NotifierProvider` APIs).
+- **State Management**: Reactive state management using Provider and `ChangeNotifier`.
 - **Local Database**: Fast NoSQL persistence using `hive` and `hive_flutter`.
 - **UI Animation**: Polished and expressive animations crafted heavily with `flutter_animate`.
 - **Unit and Widget Testing**: Test suites ensuring the application structure and interactions behave appropriately utilizing mocked dependencies.
@@ -60,7 +60,7 @@ lib/
 │   ├── repositories/flashcard_repository.dart
 │   └── usecases/review_flashcard.dart        # Logic processing the Leitner review mechanics
 ├── presentation/
-│   ├── providers/                            # Riverpod providers & Notifiers
+│   ├── providers/                            # Provider dependency setup & ChangeNotifiers
 │   ├── screens/                              # UI: Home, Review, and Add Card views
 │   └── theme/app_theme.dart                  # Theming configuration
 └── main.dart                                 # Entry point & App module definition

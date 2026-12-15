@@ -1,46 +1,53 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import '../../domain/entities/flashcard.dart';
-import 'providers.dart';
+import '../../domain/repositories/flashcard_repository.dart';
+import '../../domain/usecases/review_flashcard.dart';
 import 'flashcards_state.dart';
 
-class FlashcardsNotifier extends Notifier<FlashcardsState> {
-  @override
-  FlashcardsState build() {
-    Future.microtask(() => loadCards());
-    return FlashcardsState(isLoading: true);
+class FlashcardsNotifier extends ChangeNotifier {
+  final FlashcardRepository _repository;
+  final ReviewFlashcardUseCase _reviewUseCase;
+  FlashcardsState _state = FlashcardsState(isLoading: true);
+
+  FlashcardsNotifier({
+    required FlashcardRepository repository,
+    required ReviewFlashcardUseCase reviewUseCase,
+  }) : _repository = repository,
+       _reviewUseCase = reviewUseCase {
+    Future.microtask(loadCards);
   }
 
+  FlashcardsState get state => _state;
+
   Future<void> loadCards() async {
-    state = state.copyWith(isLoading: true);
+    _state = _state.copyWith(isLoading: true);
+    notifyListeners();
     try {
-      final repository = ref.read(flashcardRepositoryProvider);
-      final cards = await repository.getFlashcards();
-      state = state.copyWith(isLoading: false, allCards: cards);
+      final cards = await _repository.getFlashcards();
+      _state = _state.copyWith(isLoading: false, allCards: cards);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      _state = _state.copyWith(isLoading: false, error: e.toString());
     }
+    notifyListeners();
   }
 
   Future<void> addCard(String word, String meaning) async {
-    final repository = ref.read(flashcardRepositoryProvider);
     final newCard = Flashcard(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       word: word,
       meaning: meaning,
     );
-    await repository.addFlashcard(newCard);
+    await _repository.addFlashcard(newCard);
     await loadCards();
   }
 
   Future<void> reviewCard(Flashcard card, bool isCorrect) async {
-    final reviewUseCase = ref.read(reviewFlashcardUseCaseProvider);
-    await reviewUseCase(card, isCorrect);
+    await _reviewUseCase(card, isCorrect);
     await loadCards();
   }
-  
+
   Future<void> deleteCard(String id) async {
-    final repository = ref.read(flashcardRepositoryProvider);
-    await repository.deleteFlashcard(id);
+    await _repository.deleteFlashcard(id);
     await loadCards();
   }
 }

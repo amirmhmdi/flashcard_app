@@ -1,23 +1,61 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import '../../data/datasources/local_datasource.dart';
 import '../../data/repositories/flashcard_repository_impl.dart';
 import '../../domain/repositories/flashcard_repository.dart';
 import '../../domain/usecases/review_flashcard.dart';
 import 'flashcards_notifier.dart';
-import 'flashcards_state.dart';
 
-final localDataSourceProvider = Provider<LocalDataSource>((ref) {
-  return LocalDataSource();
-});
+class AppProviders extends StatelessWidget {
+  final Widget child;
+  final LocalDataSource? localDataSource;
+  final FlashcardRepository? repository;
 
-final flashcardRepositoryProvider = Provider<FlashcardRepository>((ref) {
-  final dataSource = ref.watch(localDataSourceProvider);
-  return FlashcardRepositoryImpl(dataSource);
-});
+  const AppProviders({
+    required this.child,
+    this.localDataSource,
+    this.repository,
+    super.key,
+  });
 
-final reviewFlashcardUseCaseProvider = Provider<ReviewFlashcardUseCase>((ref) {
-  final repository = ref.watch(flashcardRepositoryProvider);
-  return ReviewFlashcardUseCase(repository);
-});
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        Provider<LocalDataSource>(
+          create: (_) => localDataSource ?? LocalDataSource(),
+        ),
+        Provider<FlashcardRepository>(
+          create: (context) =>
+              repository ??
+              FlashcardRepositoryImpl(context.read<LocalDataSource>()),
+        ),
+        Provider<ReviewFlashcardUseCase>(
+          create: (context) =>
+              ReviewFlashcardUseCase(context.read<FlashcardRepository>()),
+        ),
+        ChangeNotifierProvider<FlashcardsNotifier>(
+          create: (context) => FlashcardsNotifier(
+            repository: context.read<FlashcardRepository>(),
+            reviewUseCase: context.read<ReviewFlashcardUseCase>(),
+          ),
+        ),
+        ChangeNotifierProvider<ThemeModeNotifier>(
+          create: (_) => ThemeModeNotifier(),
+        ),
+      ],
+      child: child,
+    );
+  }
+}
 
-final flashcardsNotifierProvider = NotifierProvider<FlashcardsNotifier, FlashcardsState>(FlashcardsNotifier.new);
+class ThemeModeNotifier extends ChangeNotifier {
+  ThemeMode _themeMode = ThemeMode.system;
+
+  ThemeMode get themeMode => _themeMode;
+
+  void updateTheme(ThemeMode mode) {
+    _themeMode = mode;
+    notifyListeners();
+  }
+}

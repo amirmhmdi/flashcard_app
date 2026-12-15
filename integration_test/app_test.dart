@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flashcard_app/main.dart';
 import 'package:flashcard_app/presentation/providers/providers.dart';
 import 'package:flashcard_app/data/datasources/local_datasource.dart';
@@ -12,7 +11,9 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   // Test environment directory for Hive
-  final testPath = Directory.systemTemp.createTempSync('integration_test_hive').path;
+  final testPath = Directory.systemTemp
+      .createTempSync('integration_test_hive')
+      .path;
 
   setUpAll(() async {
     Hive.init(testPath);
@@ -24,13 +25,12 @@ void main() {
   });
 
   testWidgets('Add a new flashcard and review it (End-to-End)', (tester) async {
-    final container = ProviderContainer();
-    final localDataSource = container.read(localDataSourceProvider);
+    final localDataSource = LocalDataSource();
     await localDataSource.init();
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
+      AppProviders(
+        localDataSource: localDataSource,
         child: const FlashcardApp(),
       ),
     );
@@ -48,15 +48,21 @@ void main() {
 
     // Find TextFields and enter data
     await tester.enterText(find.byType(TextFormField).first, 'Integration');
-    await tester.enterText(find.byType(TextFormField).last, 'The act of combining components.');
-    
+    await tester.enterText(
+      find.byType(TextFormField).last,
+      'The act of combining components.',
+    );
+
     // Tap Save Card
     await tester.tap(find.text('Save Card'));
     await tester.pumpAndSettle();
 
     // Verify card is added
-    expect(find.text('1'), findsWidgets); // Total cards = 1, Due cards = 1 (because nextReview is default now)
-    
+    expect(
+      find.text('1'),
+      findsWidgets,
+    ); // Total cards = 1, Due cards = 1 (because nextReview is default now)
+
     // Tap Start Review button
     await tester.tap(find.text('Start Review'));
     await tester.pumpAndSettle();
@@ -66,14 +72,18 @@ void main() {
 
     // Tap the card to flip
     await tester.tap(find.text('Integration'));
-    await tester.pumpAndSettle(const Duration(seconds: 1)); // Wait for flip animation
+    await tester.pumpAndSettle(
+      const Duration(seconds: 1),
+    ); // Wait for flip animation
 
     // Should see the Meaning
     expect(find.text('The act of combining components.'), findsOneWidget);
 
     // Tap "Got it" to swipe right
     await tester.tap(find.text('Got it'));
-    await tester.pumpAndSettle(const Duration(seconds: 1)); // Wait for swipe and state update
+    await tester.pumpAndSettle(
+      const Duration(seconds: 1),
+    ); // Wait for swipe and state update
 
     // Should show the "All done!" celebration
     expect(find.text('All done!'), findsOneWidget);
