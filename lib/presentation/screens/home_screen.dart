@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:ffi';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../providers/providers.dart';
@@ -12,7 +14,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(flashcardsNotifierProvider);
-    final isDark = ref.watch(themeModeProvider) == ThemeMode.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
@@ -40,8 +42,7 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _StatCard(
+                children: [_StatCard(
                     title: 'Due for Review',
                     count: state.dueCards.length,
                     color: Colors.orange,

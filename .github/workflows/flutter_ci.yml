@@ -13,15 +13,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.38.7"
+          flutter-version: "3.50.3"
           channel: "stable"
           cache: true
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Build Android profile APK
+        run: flutter build apk --profile
 
       - name: Analyze project source
         run: flutter analyze
