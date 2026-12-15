@@ -38,38 +38,86 @@ class HomeScreen extends ConsumerWidget {
           ? const Center(child: CircularProgressIndicator())
           : Padding(
               padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [_StatCard(
-                    title: 'Due for Review',
-                    count: state.dueCards.length,
-                    color: Colors.orange,
-                  ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.1),
-                  const SizedBox(height: 20),
-                  _StatCard(
-                    title: 'Total Cards',
-                    count: state.allCards.length,
-                    color: Colors.indigo,
-                  ).animate().fadeIn(delay: 150.ms, duration: 400.ms).slideY(begin: 0.1),
-                  const Spacer(),
-                  if (state.dueCards.isNotEmpty)
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 20),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _StatCard(
+                                title: 'Due for Review',
+                                count: state.dueCards.length,
+                                color: Colors.orange,
+                              )
+                              .animate()
+                              .fadeIn(duration: 400.ms)
+                              .slideY(begin: 0.1),
+                          const SizedBox(height: 20),
+                          _StatCard(
+                                title: 'Total Cards',
+                                count: state.allCards.length,
+                                color: Colors.indigo,
+                              )
+                              .animate()
+                              .fadeIn(delay: 150.ms, duration: 400.ms)
+                              .slideY(begin: 0.1),
+                          const Spacer(),
+                          if (state.dueCards.isNotEmpty)
+                            FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 20,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const ReviewScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text(
+                                    'Start Review',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                )
+                                .animate(
+                                  onPlay: (controller) =>
+                                      controller.repeat(reverse: true),
+                                )
+                                .scale(
+                                  begin: const Offset(1, 1),
+                                  end: const Offset(1.02, 1.02),
+                                  duration: 1.seconds,
+                                ),
+                          if (state.dueCards.isEmpty &&
+                              state.allCards.isNotEmpty)
+                            const Center(
+                              child: Text(
+                                'All caught up! 🎉',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ).animate().fadeIn(),
+                          const SizedBox(height: 32),
+                        ],
                       ),
-                      onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const ReviewScreen()));
-                      },
-                      child: const Text('Start Review', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    ).animate(onPlay: (controller) => controller.repeat(reverse: true))
-                     .scale(begin: const Offset(1, 1), end: const Offset(1.02, 1.02), duration: 1.seconds),
-                  if (state.dueCards.isEmpty && state.allCards.isNotEmpty)
-                    const Center(
-                      child: Text('All caught up! 🎉', style: TextStyle(fontSize: 18, color: Colors.grey)),
-                    ).animate().fadeIn(),
-                  const SizedBox(height: 32),
-                ],
+                    ),
+                  ),
+                ),
               ),
             ),
     );

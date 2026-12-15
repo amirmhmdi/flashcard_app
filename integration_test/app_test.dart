@@ -52,14 +52,23 @@ void main() {
     
     // Tap Save Card
     await tester.tap(find.text('Save Card'));
-    await tester.pumpAndSettle();
+    // The dashboard's Start Review button has a repeating animation once a
+    // due card exists, so pump a bounded interval instead of waiting to settle.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     // Verify card is added
     expect(find.text('1'), findsWidgets); // Total cards = 1, Due cards = 1 (because nextReview is default now)
+    // Let the save confirmation snackbar clear before interacting with the
+    // review controls at the bottom of the screen.
+    await tester.pump(const Duration(seconds: 5));
     
     // Tap Start Review button
     await tester.tap(find.text('Start Review'));
-    await tester.pumpAndSettle();
+    // The dashboard remains mounted beneath the review route, so its
+    // repeating button animation would keep pumpAndSettle from completing.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     // Should see the Word
     expect(find.text('Integration'), findsOneWidget);
@@ -72,7 +81,7 @@ void main() {
     expect(find.text('The act of combining components.'), findsOneWidget);
 
     // Tap "Got it" to swipe right
-    await tester.tap(find.text('Got it'));
+    await tester.tap(find.byIcon(Icons.swipe_right));
     await tester.pumpAndSettle(const Duration(seconds: 1)); // Wait for swipe and state update
 
     // Should show the "All done!" celebration
