@@ -55,7 +55,7 @@ void main() {
       // We can't use pumpAndSettle right away due to repeating animations if due cars show Start Review,
       // but here there are 0 cards, so Start Review button is NOT shown. Wait for fade-in animations.
       await tester.pumpAndSettle();
-      
+
       expect(find.text('Total Cards'), findsOneWidget);
       expect(find.text('Due for Review'), findsOneWidget);
       expect(find.text('0'), findsNWidgets(2));
@@ -76,8 +76,29 @@ void main() {
       // Infinite animation means we must specify exact pumping instead of pumpAndSettle.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      
+
       expect(find.text('Start Review'), findsOneWidget);
+    });
+
+    testWidgets('Avoids overflow on a short screen', (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(360, 320);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repository = FakeFlashcardRepository([
+        Flashcard(
+          id: '1',
+          word: 'Apple',
+          meaning: 'Mac',
+          nextReviewDate: DateTime.now().add(const Duration(days: 1)),
+        ),
+      ]);
+      await tester.pumpWidget(createWidgetUnderTest(repository, const HomeScreen()));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('All caught up! 🎉'), findsOneWidget);
     });
   });
 
@@ -134,7 +155,7 @@ void main() {
       // Wait for provider to load cards and animations to play
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
-      
+
       // Navigate to ReviewScreen
       await tester.tap(find.text('Start Review'));
       await tester.pumpAndSettle();
@@ -169,7 +190,7 @@ void main() {
       // Wait for provider to load cards and animations to play
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
-      
+
       // Navigate to ReviewScreen
       await tester.tap(find.text('Start Review'));
       await tester.pumpAndSettle();
@@ -184,11 +205,11 @@ void main() {
       expect(cards.firstWhere((c) => c.id == 'A').boxNumber, 2); 
 
       expect(find.text('B Word'), findsOneWidget);
-      
+
       await tester.tap(find.byIcon(Icons.swipe_left));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      
+
       final updatedCards = await repository.getFlashcards();
       expect(updatedCards.firstWhere((c) => c.id == 'B').boxNumber, 1);
 
